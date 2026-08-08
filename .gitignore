@@ -1,0 +1,10 @@
+# music / media is user-supplied; do not commit large files
+audio/
+*.mp3
+*.ogg
+*.wav
+
+# temp / debug
+*.log
+dump-*.html
+shot-*.png

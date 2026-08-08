@@ -1,0 +1,1006 @@
+/* ==========================================================================
+   🇮🇳 CINEMATIC INDEPENDENCE DAY — style.css
+   A story-like animated scene: farmer + soldier raise the Indian flag.
+   All colors via CSS custom properties. Motion favours transform/opacity.
+   ========================================================================== */
+
+:root {
+  /* tricolor */
+  --saffron: #FF9933;
+  --white: #ffffff;
+  --green: #138808;
+  --navy: #000080;
+
+  /* scene layout */
+  --ground: 11vh;            /* where characters stand (feet line) */
+  --horizon: 52vh;           /* where sky meets the fields */
+  --poleH: 55vh;             /* flagpole height */
+  --poleTop: calc(100vh - var(--ground) - var(--poleH));
+  --flagW: clamp(120px, 21vmin, 205px);
+  --flagH: calc(var(--flagW) * 2 / 3);
+  --charH: clamp(120px, 21vh, 215px);
+
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  overflow: hidden;
+  background: #0d1428;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* ============================== STAGE ==================================== */
+.stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* boot fade: page starts dark, the sunrise fades in */
+.boot {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: #0d1428;
+  transition: opacity 1.4s var(--ease);
+  pointer-events: none;
+}
+
+.boot.done {
+  opacity: 0;
+}
+
+/* The camera. JS animates transform (zoom) + filter (brightness) per frame. */
+.camera {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 58%;
+  will-change: transform, filter;
+}
+
+/* ============================== SKY / SUN ================================ */
+.sky {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    #2e5b9e 0%,
+    #4f8fd8 22%,
+    #79b8ee 40%,
+    #a8d3ef 52%,
+    #ffd9a0 60%,
+    #ffc27a 70%,
+    #ffa64e 82%,
+    #f8943a 100%
+  );
+}
+
+.sun {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--horizon) - 9vh);
+  width: clamp(140px, 26vmin, 300px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.sun-core {
+  position: absolute;
+  inset: 22%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 45% 42%, #fffdf4, #ffecae 45%, #ffcf6e 75%, rgba(255, 175, 60, 0) 100%);
+  box-shadow: 0 0 40px rgba(255, 220, 140, 0.8);
+  animation: sunPulse 6s ease-in-out infinite;
+}
+
+.sun-halo {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 228, 150, 0.55) 0%, rgba(255, 190, 90, 0.22) 45%, rgba(255, 190, 90, 0) 72%);
+  animation: sunPulse 6s ease-in-out -3s infinite;
+}
+
+/* horizontal lens-flare streak through the sun */
+.sun-streak {
+  position: absolute;
+  left: -35%;
+  right: -35%;
+  top: 50%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(255, 240, 200, 0.55) 25%, rgba(255, 235, 185, 0.9) 50%, rgba(255, 240, 200, 0.55) 75%, transparent);
+  filter: blur(0.6px);
+  mix-blend-mode: screen;
+  opacity: 0.75;
+}
+
+@keyframes sunPulse {
+  0%, 100% { opacity: 0.85; transform: scale(1); }
+  50%      { opacity: 1; transform: scale(1.05); }
+}
+
+/* ============================== GOD RAYS ================================= */
+.rays {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--horizon) - 9vh);
+  width: 0;
+  height: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.rays i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 30vmin;
+  height: 14vmin;
+  transform-origin: 0 0;
+  background: linear-gradient(180deg, rgba(255, 225, 160, 0.5), rgba(255, 225, 160, 0.08) 65%, transparent 100%);
+  mix-blend-mode: screen;
+  animation: rayFade 9s ease-in-out infinite;
+}
+
+.rays i:nth-child(1) { transform: rotate(-15deg); animation-delay: -1s; }
+.rays i:nth-child(2) { transform: rotate(-7deg);  animation-delay: -4.2s; }
+.rays i:nth-child(3) { transform: rotate(0deg);   animation-delay: -7s; }
+.rays i:nth-child(4) { transform: rotate(7deg);   animation-delay: -2.6s; }
+.rays i:nth-child(5) { transform: rotate(13deg);  animation-delay: -5.4s; }
+.rays i:nth-child(6) { transform: rotate(19deg);  animation-delay: -8.3s; }
+
+@keyframes rayFade {
+  0%, 100% { opacity: 0.4; }
+  50%      { opacity: 0.1; }
+}
+
+/* ============================== CLOUDS =================================== */
+.clouds {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.cloud {
+  position: absolute;
+  width: clamp(120px, 18vw, 260px);
+  animation: drift linear infinite;
+}
+
+.cl1 { top: 8%;    animation-duration: 150s; animation-delay: -20s; }
+.cl2 { top: 18%;   animation-duration: 200s; animation-delay: -80s; }
+.cl3 { top: 30%;   animation-duration: 175s; animation-delay: -130s; }
+.cl4 { top: 13%;   animation-duration: 240s; animation-delay: -50s; }
+
+/* clouds cross the sky slowly; each starts off right and drifts left */
+@keyframes drift {
+  from { transform: translateX(120vw); }
+  to   { transform: translateX(-160vw); }
+}
+
+/* ============================== MOUNTAINS ================================ */
+.mountains {
+  position: absolute;
+  left: -5%;
+  width: 110%;
+  height: calc(100vh - var(--horizon) + 6vh);
+  bottom: calc(100vh - var(--horizon));
+  pointer-events: none;
+}
+
+.mtn-far {
+  bottom: calc(100vh - var(--horizon) + 1vh);
+}
+
+.mtn-near {
+  bottom: calc(100vh - var(--horizon) - 2vh);
+}
+
+/* ============================== VILLAGE ================================== */
+.village {
+  position: absolute;
+  left: -3%;
+  width: 106%;
+  height: calc(100vh - var(--horizon) + 2vh);
+  bottom: calc(100vh - var(--horizon) - 2vh);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+/* warm depth haze hugging the horizon (atmospheric perspective) */
+.haze {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--horizon) - 7vh);
+  height: 15vh;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 214, 150, 0) 0%,
+    rgba(255, 214, 150, 0.34) 45%,
+    rgba(255, 190, 120, 0.16) 80%,
+    rgba(255, 190, 120, 0) 100%
+  );
+  mix-blend-mode: screen;
+}
+
+/* ============================== FIELDS =================================== */
+.fields {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--horizon);
+  bottom: 0;
+  background: linear-gradient(
+    180deg,
+    #8fbf45 0%,
+    #6fa63a 28%,
+    #558f2d 58%,
+    #407c25 82%,
+    #377021 100%
+  );
+  /* subtle crop rows */
+  background-image:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0 2px, transparent 2px 46px),
+    linear-gradient(180deg, #8fbf45 0%, #6fa63a 28%, #558f2d 58%, #407c25 82%, #377021 100%);
+}
+
+.fields-edge {
+  position: absolute;
+  top: -34px;
+  left: 0;
+  width: 100%;
+  height: 36px;
+}
+
+/* worn dirt path leading to the flagpole */
+.path {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: min(62vmin, 520px);
+  height: 5.5vh;
+  transform: translateX(-50%);
+  z-index: 6;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 232, 180, 0), rgba(160, 128, 74, 0.34) 70%, rgba(130, 100, 55, 0.4) 100%);
+  border-radius: 50% 50% 0 0;
+}
+
+/* ============================== TREES ==================================== */
+.trees {
+  position: absolute;
+  bottom: var(--ground);
+  z-index: 5;
+  pointer-events: none;
+}
+
+.tree-left {
+  left: 1%;
+  width: clamp(90px, 13vw, 170px);
+}
+
+.tree-right {
+  right: 2%;
+  width: clamp(70px, 10vw, 130px);
+  opacity: 0.9;
+}
+
+/* ============================== GRASS ==================================== */
+.grass {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 14vh;
+  pointer-events: none;
+}
+
+.grass-back {
+  z-index: 6;
+  height: 10vh;
+}
+
+.grass-front {
+  z-index: 9;
+}
+
+.blade {
+  position: absolute;
+  bottom: 0;
+  width: 4px;
+  height: var(--h);
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--gc, #7fae3a), rgba(70, 120, 30, 0.1));
+  transform-origin: bottom center;
+  animation: sway var(--sw, 3s) ease-in-out infinite;
+  animation-delay: var(--sd, 0s);
+}
+
+.wheat {
+  position: absolute;
+  bottom: 0;
+  width: 5px;
+  height: var(--h);
+  border-radius: 3px;
+  background: linear-gradient(180deg, #c9a24a, rgba(120, 140, 60, 0.15));
+  transform-origin: bottom center;
+  animation: sway var(--sw, 3.4s) ease-in-out infinite;
+  animation-delay: var(--sd, 0s);
+}
+
+.wheat::after {
+  content: "";
+  position: absolute;
+  top: -14px;
+  left: -5px;
+  width: 14px;
+  height: 16px;
+  border-radius: 50% 50% 50% 50%;
+  background: radial-gradient(circle at 40% 35%, #e6c46a, #c9a24a 60%, #a97f2e);
+}
+
+@keyframes sway {
+  0%, 100% { transform: rotate(-4deg); }
+  50%      { transform: rotate(5deg); }
+}
+
+/* ============================== FLAGPOLE ================================= */
+.pole {
+  position: absolute;
+  left: 50%;
+  top: var(--poleTop);
+  width: clamp(7px, 1vw, 13px);
+  height: var(--poleH);
+  transform: translateX(-50%);
+  z-index: 7;
+}
+
+.pole-shaft {
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #5a6b80, #b9c6d4 30%, #eef3f7 50%, #b9c6d4 70%, #5a6b80);
+  box-shadow: 3px 0 10px rgba(10, 20, 40, 0.45);
+}
+
+.pole-knob {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff2cf, #caa35c 45%, #8a6420);
+  box-shadow: 0 0 14px rgba(255, 214, 150, 0.9);
+}
+
+.pole-base {
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 34px;
+  height: 14px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #7d93a8, #46586c);
+}
+
+.pole-shadow {
+  position: absolute;
+  bottom: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 78px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(10, 25, 5, 0.45), transparent 70%);
+}
+
+/* ============================== FLAG ===================================== */
+@keyframes raiseFlag {
+  from { bottom: calc(var(--ground) + 3vh); }
+  to   { bottom: calc(100vh - var(--poleTop) - var(--flagH) - 2vh); }
+}
+
+.flag-rig {
+  position: absolute;
+  left: 50%;
+  z-index: 8;
+  bottom: calc(var(--ground) + 3vh);
+  transform: translateX(-50%);
+}
+
+/* raising: slide from near the ground to just below the pole top */
+.raising .flag-rig {
+  animation: raiseFlag 3s linear forwards;
+}
+
+.flag {
+  position: relative;
+  width: var(--flagW);
+  height: var(--flagH);
+  border-radius: 3px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06), 0 6px 18px rgba(0, 0, 0, 0.35);
+  /* rolled/folded while lowered */
+  transform: scaleX(0.12);
+  transform-origin: left center;
+}
+
+/* dramatic open with a light overshoot when the flag reaches the top */
+.opened .flag {
+  transform: scaleX(1);
+  transition: transform 0.6s cubic-bezier(0.2, 1.5, 0.3, 1);
+}
+
+/* fabric lighting: diagonal sheen + soft top-light on the cloth */
+.flag-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  mix-blend-mode: overlay;
+  background: linear-gradient(
+      115deg,
+      rgba(255, 255, 255, 0.4) 0%,
+      rgba(255, 255, 255, 0.06) 32%,
+      rgba(0, 0, 0, 0) 46%,
+      rgba(0, 0, 0, 0.2) 76%,
+      rgba(0, 0, 0, 0.34) 100%
+    ),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(0, 0, 0, 0) 42%, rgba(0, 0, 0, 0.16) 100%);
+}
+
+.flag-slices {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  z-index: 1;
+}
+
+.flag-slice {
+  height: 100%;
+  flex: none;
+  background-repeat: no-repeat;
+  will-change: transform;
+}
+
+/* gentle continuous wave once the flag is open */
+.waving .flag-slice {
+  animation: flagWave 3.2s ease-in-out infinite;
+  animation-delay: var(--wd, 0s);
+}
+
+@keyframes flagWave {
+  0%, 100% { transform: translateY(0) translateX(0) skewY(0deg); }
+  22%      { transform: translateY(-5px) translateX(1px) skewY(1.8deg); }
+  48%      { transform: translateY(4px) translateX(-1px) skewY(-1.4deg); }
+  74%      { transform: translateY(-3px) translateX(1px) skewY(0.9deg); }
+}
+
+/* the whole cloth sways gently at its pole attachment */
+.waving .flag {
+  animation: flagSway 4.5s ease-in-out infinite;
+  transform-origin: left center;
+}
+
+@keyframes flagSway {
+  0%, 100% { transform: scaleX(1) rotate(-0.9deg); }
+  50%      { transform: scaleX(1) rotate(0.9deg); }
+}
+
+/* Ashoka chakra glow, revealed when the flag opens */
+.chakra-glow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--flagH) * 0.55);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(0, 0, 128, 0.85), rgba(0, 0, 128, 0.15) 55%, transparent 75%);
+  opacity: 0;
+  filter: blur(5px);
+  pointer-events: none;
+}
+
+.opened .chakra-glow {
+  opacity: 1;
+  transition: opacity 1.4s var(--ease);
+}
+
+/* ============================== CHARACTERS =============================== */
+.char {
+  position: absolute;
+  bottom: calc(var(--ground) - 2vh);
+  height: var(--charH);
+  z-index: 8;
+}
+
+.char svg {
+  height: 100%;
+  width: auto;
+  filter: drop-shadow(0 6px 8px rgba(20, 35, 10, 0.35));
+}
+
+.char-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: -0.5vh;
+  transform: translateX(-50%);
+  width: 55%;
+  height: 8px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(10, 25, 5, 0.4), transparent 70%);
+}
+
+/* dust kicked up at the feet while walking */
+.dust {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.dust i {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(125, 95, 50, 0.4);
+  opacity: 0;
+}
+
+.walking .dust i {
+  animation: dustPuff 1.8s ease-out infinite;
+}
+
+.dust i:nth-child(2) { left: 16px; animation-delay: 0.6s; --ddx: 14px; }
+.dust i:nth-child(3) { left: -10px; animation-delay: 1.2s; --ddx: -10px; }
+
+@keyframes dustPuff {
+  0%   { transform: translate(0, 0) scale(0.5); opacity: 0; }
+  12%  { opacity: 0.55; }
+  100% { transform: translate(var(--ddx, 10px), -30px) scale(1.7); opacity: 0; }
+}
+
+.farmer {
+  left: 33%;
+  animation: farmerIn 4.2s linear forwards;
+  animation-play-state: paused;
+}
+
+.soldier {
+  left: 67%;
+  height: calc(var(--charH) * 1.06);
+  animation: soldierIn 3.4s linear forwards;
+  animation-play-state: paused;
+}
+
+/* walk-in from offscreen (stage classes toggle play-state via JS) */
+@keyframes farmerIn {
+  from { transform: translateX(-75vw); }
+  to   { transform: translateX(0); }
+}
+
+@keyframes soldierIn {
+  from { transform: translateX(75vw); }
+  to   { transform: translateX(0); }
+}
+
+.walk-farmer .farmer { animation-play-state: running; }
+.walk-soldier .soldier { animation-play-state: running; }
+
+/* limb joints pivot at their hip/shoulder; origin is set by JS per joint */
+.limb,
+.salute-arm {
+  transform-box: fill-box;
+  will-change: transform;
+}
+
+/* ----- walking cycle ----- */
+.char.walking .legL { animation: swingL 0.95s ease-in-out infinite; }
+.char.walking .legR { animation: swingR 0.95s ease-in-out infinite; }
+.char.walking .armL { animation: armSwingL 0.95s ease-in-out infinite; }
+.farmer.walking .armR { animation: armSwingR 0.95s ease-in-out infinite; }
+.char.walking .char-body { animation: bob 0.95s ease-in-out infinite; }
+.char.walking .char-head { animation: headBob 0.95s ease-in-out infinite; }
+
+@keyframes swingL {
+  0%, 100% { transform: rotate(-20deg); }
+  50%      { transform: rotate(18deg); }
+}
+
+@keyframes swingR {
+  0%, 100% { transform: rotate(18deg); }
+  50%      { transform: rotate(-20deg); }
+}
+
+@keyframes armSwingL {
+  0%, 100% { transform: rotate(-14deg); }
+  50%      { transform: rotate(12deg); }
+}
+
+@keyframes armSwingR {
+  0%, 100% { transform: rotate(10deg); }
+  50%      { transform: rotate(-12deg); }
+}
+
+@keyframes bob {
+  0%, 100% { transform: translateY(0) rotate(-1deg); }
+  50%      { transform: translateY(-3px) rotate(1deg); }
+}
+
+@keyframes headBob {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  50%      { transform: rotate(3deg) translateY(-1px); }
+}
+
+/* ----- farmer raises his free hand proudly toward the flag ----- */
+.farmer .armL {
+  transition: transform 0.9s var(--ease-out);
+}
+
+.farmer.proud .armL {
+  transform: rotate(-125deg);
+}
+
+/* ----- soldier salutes: arm sweeps from at-rest (rotated 90°) to salute ----- */
+.soldier .salute-arm {
+  transform: rotate(90deg);
+  transition: transform 0.8s var(--ease-out);
+}
+
+.soldier.saluting .salute-arm {
+  transform: rotate(0deg);
+}
+
+/* ============================== BIRDS ==================================== */
+.bird {
+  position: absolute;
+  z-index: 10;
+  pointer-events: none;
+  animation: fly linear infinite;
+}
+
+.bird path {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: flap 0.55s ease-in-out infinite;
+}
+
+.b1 { top: 16%; left: 0;  width: 52px;  animation-duration: 17s; animation-delay: -2s; }
+.b2 { top: 26%; left: 0;  width: 40px;  animation-duration: 23s; animation-delay: -9s; }
+.b3 { top: 12%; left: 60%; width: 46px; animation-duration: 19s; animation-delay: -14s; transform: scaleX(-1); }
+.b4 { top: 33%; left: 0;  width: 34px;  animation-duration: 28s; animation-delay: -20s; }
+.b5 { top: 22%; left: 30%; width: 26px; animation-duration: 31s; animation-delay: -6s; opacity: 0.7; }
+.b6 { top: 40%; left: 10%; width: 22px; animation-duration: 35s; animation-delay: -25s; opacity: 0.6; }
+
+/* a distant flock drifts together */
+.flock {
+  top: 9%;
+  left: 40%;
+  width: 140px;
+  animation-duration: 46s;
+  animation-delay: -12s;
+  opacity: 0.55;
+}
+
+.flock path {
+  animation: none;
+}
+
+@keyframes fly {
+  from { transform: translateX(-15vw) translateY(0); }
+  to   { transform: translateX(115vw) translateY(-5vh); }
+}
+
+@keyframes flap {
+  0%, 100% { transform: scaleY(1); }
+  50%      { transform: scaleY(0.35); }
+}
+
+/* ============================== TRICOLOR PARTICLES ======================= */
+.tp {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+}
+
+.tp .p {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0;
+  animation: floatUp linear forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes floatUp {
+  0%   { transform: translate3d(0, 0, 0); opacity: 0; }
+  15%  { opacity: var(--po, 0.8); }
+  80%  { opacity: var(--po, 0.8); }
+  100% { transform: translate3d(var(--dx, 0px), -45vh, 0); opacity: 0; }
+}
+
+/* ============================== FIREWORKS CANVAS ========================= */
+#fx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 35;
+  pointer-events: none;
+}
+
+/* ============================== LENS EFFECTS ============================= */
+.vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 52%, transparent 55%, rgba(15, 20, 40, 0.4) 100%);
+}
+
+/* warm colour grade that settles in as the flag opens */
+.warmth {
+  position: absolute;
+  inset: 0;
+  z-index: 39;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 42%, rgba(255, 170, 90, 0.28), rgba(255, 150, 60, 0.14) 50%, transparent 78%);
+  mix-blend-mode: soft-light;
+  opacity: 0;
+}
+
+.opened .warmth {
+  opacity: 1;
+  transition: opacity 1.8s var(--ease);
+}
+
+/* film grain (animated by JS canvas) */
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 44;
+  pointer-events: none;
+  mix-blend-mode: overlay;
+}
+
+/* ambient pollen / gold dust drifting up near the fields */
+.pollen {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.pollen span {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff8dd, #ffd98a 55%, rgba(255, 190, 90, 0));
+  opacity: 0;
+  animation: pollenRise linear infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes pollenRise {
+  0%   { transform: translate3d(0, 0, 0); opacity: 0; }
+  12%  { opacity: 0.5; }
+  65%  { opacity: 0.32; }
+  100% { transform: var(--pd, translate3d(0, -20vh, 0)); opacity: 0; }
+}
+
+/* warm sunlight bloom that appears when the flag opens */
+.lensglow {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  width: 75vmin;
+  height: 75vmin;
+  transform: translate(-50%, -50%);
+  z-index: 41;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 218, 150, 0.85), rgba(255, 175, 70, 0.28) 45%, transparent 72%);
+  mix-blend-mode: screen;
+  opacity: 0;
+}
+
+.opened .lensglow {
+  opacity: 1;
+  transition: opacity 1.8s var(--ease);
+}
+
+/* ============================== STORY TEXT =============================== */
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 5vh;
+  pointer-events: none;
+  text-align: center;
+}
+
+.tl {
+  opacity: 0;
+  transform: translateY(26px) scale(0.92);
+  filter: blur(10px);
+  transition: opacity 1.1s var(--ease-out), transform 1.1s var(--ease-out), filter 1.1s var(--ease-out);
+  text-shadow: 0 4px 26px rgba(5, 10, 25, 0.65);
+  margin-top: 2.6vh;
+}
+
+.tl.show {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  filter: blur(0);
+}
+
+.tl-main {
+  font-weight: 700;
+  font-size: clamp(1.15rem, 3.4vw, 2.4rem);
+  letter-spacing: 0.45em;
+  text-indent: 0.45em;
+  color: #fff8ea;
+}
+
+.tl-happy {
+  font-weight: 800;
+  font-size: clamp(1.6rem, 5vw, 3.6rem);
+  letter-spacing: 0.18em;
+  color: #ffffff;
+  background: linear-gradient(100deg, #ffd9a0, #ffffff 55%, #bff2b2);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 22px rgba(255, 153, 51, 0.5));
+}
+
+.tl-jai {
+  font-weight: 800;
+  font-size: clamp(1.8rem, 6.5vw, 4.6rem);
+  letter-spacing: 0.3em;
+  text-indent: 0.3em;
+  background: linear-gradient(100deg, var(--saffron), #ffffff 30%, #ffffff 55%, var(--green) 80%, var(--saffron));
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: tricolorGlow 3.4s linear infinite;
+  text-shadow: none;
+}
+
+@keyframes tricolorGlow {
+  0%   { background-position: 0% 0; filter: drop-shadow(0 0 16px rgba(255, 153, 51, 0.6)); }
+  50%  { filter: drop-shadow(0 0 30px rgba(19, 136, 8, 0.65)); }
+  100% { background-position: 250% 0; filter: drop-shadow(0 0 16px rgba(255, 153, 51, 0.6)); }
+}
+
+.tl-msg {
+  font-weight: 500;
+  font-size: clamp(1rem, 2.7vw, 1.7rem);
+  letter-spacing: 0.05em;
+  color: #fff7ec;
+}
+
+/* ============================== UI CONTROLS ============================== */
+.ui {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 60;
+  display: flex;
+  gap: 8px;
+}
+
+.ui-btn {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(10, 16, 40, 0.45);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: #fff;
+  font-size: 0.8rem;
+  letter-spacing: 0.5px;
+  transition: background 0.3s, transform 0.2s;
+}
+
+.ui-btn:hover {
+  background: rgba(255, 153, 51, 0.45);
+  transform: translateY(-2px);
+}
+
+/* ============================== RESPONSIVE =============================== */
+@media (max-width: 760px) {
+  :root {
+    --ground: 12vh;
+    --horizon: 50vh;
+    --poleH: 46vh;
+    --flagW: clamp(96px, 19vmin, 150px);
+    --charH: clamp(96px, 17vh, 150px);
+  }
+
+  .farmer { left: 22%; }
+  .soldier { left: 64%; }
+
+  .overlay {
+    padding-top: 2.5vh;
+  }
+
+  .tl {
+    margin-top: 1.8vh;
+  }
+
+  .ui {
+    top: 8px;
+    right: 8px;
+    gap: 6px;
+  }
+
+  .ui-btn {
+    padding: 6px 10px;
+    font-size: 0.7rem;
+  }
+}
+
+@media (max-width: 420px) {
+  :root {
+    --flagW: 88px;
+    --poleH: 42vh;
+  }
+
+  .farmer { left: 16%; }
+  .soldier { left: 62%; }
+}
+
+/* ============================== REDUCED MOTION =========================== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001s !important;
+  }
+
+  .farmer { transform: translateX(0) !important; }
+  .soldier { transform: translateX(0) !important; }
+  .flag { transform: scaleX(1) !important; }
+  .waving .flag { animation: none !important; }
+  .waving .flag-slice { animation: none !important; }
+  .rays i { animation: none !important; }
+}
